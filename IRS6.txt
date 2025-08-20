@@ -1,0 +1,162 @@
+import requests
+from bs4 import BeautifulSoup
+from googlesearch import search
+
+def fetch_news(topic, limit_websites=None, num_results=10):
+    """
+    Fetch news stories about a topic.
+    
+    :param topic: (str) Topic to search for
+    :param limit_websites: (list) List of websites to restrict crawling to (optional)
+    :param num_results: (int) Number of search results to fetch
+    :return: (list) News headlines and links
+    """
+    query = topic + " news"
+    results = []
+
+    # Google Search
+    for url in search(query, num_results=num_results):
+        # If website restriction is set, check domain
+        if limit_websites:
+            if not any(site in url for site in limit_websites):
+                continue  # skip if not in allowed sites
+
+        try:
+            response = requests.get(url, timeout=5)
+            soup = BeautifulSoup(response.text, "html.parser")
+
+            # Extract title
+            title = soup.find("title").get_text() if soup.find("title") else "No Title"
+            
+            # Extract meta description if available
+            description = ""
+            meta = soup.find("meta", attrs={"name": "description"})
+            if meta:
+                description = meta.get("content", "")
+
+            results.append({"title": title, "url": url, "description": description})
+
+        except Exception as e:
+            print(f"Failed to fetch {url}: {e}")
+    
+    return results
+if __name__ == "__main__":
+    topic = input("Enter the topic to search news for: ")
+    choice = input("Do you want to restrict to specific websites? (y/n): ").lower()
+
+    websites = None
+    if choice == "y":
+        websites = input("Enter websites separated by comma (e.g., bbc.com,reuters.com): ").split(",")
+
+    news_list = fetch_news(topic, limit_websites=websites, num_results=15)
+
+    print("\n News Stories Found:\n")
+    for i, news in enumerate(news_list, 1):
+        print(f"{i}. {news['title']}")
+        print(f"   {news['url']}")
+        if news['description']:
+            print(f"   📝 {news['description']}")
+        print("-" * 80)
+
+
+
+
+
+
+
+
+
+
+
+NOTE:pip uninstall googlesearch -y
+Note: you may need to restart the kernel to use updated packages.
+WARNING: Skipping googlesearch as it is not installed.
+
+
+pip install googlesearch-python
+Collecting googlesearch-python
+  Downloading googlesearch_python-1.3.0-py3-none-any.whl.metadata (3.4 kB)
+Requirement already satisfied: beautifulsoup4>=4.9 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from googlesearch-python) (4.12.3)
+Requirement already satisfied: requests>=2.20 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from googlesearch-python) (2.32.3)
+Requirement already satisfied: soupsieve>1.2 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from beautifulsoup4>=4.9->googlesearch-python) (2.5)
+Requirement already satisfied: charset-normalizer<4,>=2 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from requests>=2.20->googlesearch-python) (3.3.2)
+Requirement already satisfied: idna<4,>=2.5 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from requests>=2.20->googlesearch-python) (3.7)
+Requirement already satisfied: urllib3<3,>=1.21.1 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from requests>=2.20->googlesearch-python) (2.3.0)
+Requirement already satisfied: certifi>=2017.4.17 in c:\users\admin\anaconda_projects\harini\lib\site-packages (from requests>=2.20->googlesearch-python) (2025.6.15)
+Downloading googlesearch_python-1.3.0-py3-none-any.whl (5.6 kB)
+Installing collected packages: googlesearch-python
+Successfully installed googlesearch-python-1.3.0
+Note: you may need to restart the kernel to use updated packages.
+
+from googlesearch import search
+
+for url in search("Python programming news", num_results=5):
+    print(url)
+
+https://www.python.org/blogs/
+https://www.developer-tech.com/categories/developer-languages/developer-languages-python/
+https://thenewstack.io/python/
+https://www.infoworld.com/python/
+https://analyticsindiamag.com/news/python/
+
+
+OUTPUT:
+
+Enter the topic to search news for:   AI
+Do you want to restrict to specific websites? (y/n):  n
+Failed to fetch https://www.artificialintelligence-news.com/: HTTPSConnectionPool(host='www.artificialintelligence-news.com', port=443): Read timed out. (read timeout=5)
+
+ News Stories Found:
+
+1. Access Denied
+   https://www.ndtv.com/india-news/how-ai-helped-maharashtra-cops-crack-hit-and-run-case-within-36-hours-9102693
+--------------------------------------------------------------------------------
+2. AI News & Artificial Intelligence | TechCrunch
+   https://techcrunch.com/category/artificial-intelligence/
+   📝 Read the latest on artificial intelligence and machine learning tech, the companies that are building them, and the ethical issues AI raises today.
+--------------------------------------------------------------------------------
+3. Artificial intelligence | MIT News | Massachusetts Institute of Technology
+   https://news.mit.edu/topic/artificial-intelligence2
+--------------------------------------------------------------------------------
+4. The era of AI hacking has arrived
+   https://www.nbcnews.com/tech/security/era-ai-hacking-arrived-rcna224282
+   📝 Hackers and cybersecurity companies have entered an AI arms race.
+--------------------------------------------------------------------------------
+5. Artificial Intelligence News - Latest AI News, Updates and Launches
+   https://analyticsindiamag.com/ai-news-updates/
+   📝 Get latest coverage in artificial intelligence, including news, trends, and insights across various sectors such as Generative AI, machine learning etc.
+--------------------------------------------------------------------------------
+6. AI designs new superbug-killing antibiotics for gonorrhoea and MRSA
+   https://www.bbc.com/news/articles/cgr94xxye2lo
+   📝 Two new potential drugs have been designed by AI to kill drug-resistant bacteria, in a major Massachusetts Institute of Technology study.
+--------------------------------------------------------------------------------
+7. Official Google AI news and updates | Google Blog
+   https://blog.google/technology/ai/
+   📝 Explore the cutting-edge work Google is doing in AI and machine learning.
+--------------------------------------------------------------------------------
+8. AI News - YouTube
+   https://www.youtube.com/@AINewsOfficial
+   📝 AI News delivers the latest breakthroughs in artificial intelligence, machine learning, deep learning, brain computer interface, robotics, and other future t...
+--------------------------------------------------------------------------------
+9. No Title
+   https://www.wsj.com/tech/ai
+--------------------------------------------------------------------------------
+10. Home of AI and Artificial Intelligence News | AI Magazine
+   https://aimagazine.com/
+   📝 The No.1 Magazine, Website, Newsletter & Webinar service covering AI, Machine Learning, AR & VR, Data, Technology and AI Applications.
+--------------------------------------------------------------------------------
+11. Artificial intelligence (AI) | The Guardian
+   https://www.theguardian.com/technology/artificialintelligenceai
+   📝 Latest news, sport, business, comment, analysis and reviews from the Guardian, the world&#x27;s leading liberal voice
+--------------------------------------------------------------------------------
+12. Artificial Intelligence: Read latest news updates on AI technology | The Indian Express
+   https://indianexpress.com/section/technology/artificial-intelligence/
+   📝 Artificial Intelligence: Read latest updates on AI like Google AI, ChatGPT, Google Lamda, Bard chatbot and more along with latest news as AI technology advances and makes new progress. All get detailed articles on AI related queries like what is AI, types of artificial intelligence, its applications and future.
+--------------------------------------------------------------------------------
+13. 403 Forbidden
+   https://news.microsoft.com/ai/
+--------------------------------------------------------------------------------
+14. Bloomberg - Are you a robot?
+   https://www.bloomberg.com/ai
+--------------------------------------------------------------------------------
+
